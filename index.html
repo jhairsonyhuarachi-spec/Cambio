@@ -1,136 +1,245 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang='es'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Casa de cambios</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(160deg, #0f2027, #203a43, #2c5364); min-height: 100vh; color: #1b2a33; }
-  .contenedor { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
-  header { text-align: center; color: white; padding: 10px 0 20px; }
-  header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
-  header p { margin: 6px 0 0; opacity: 0.8; font-size: 15px; }
-  .tarjeta { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
-  .tarjeta h2 { margin: 0 0 8px; font-size: 17px; color: #2c5364; }
+  body { margin: 0; min-height: 100vh; font-family: -apple-system, 'Segoe UI', sans-serif; color: #1b2a33; overflow-x: hidden; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364, #1f7a54); background-size: 300% 300%; animation: fondo 14s ease infinite; }
+  @keyframes fondo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .monedas { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .monedas span { position: absolute; bottom: -60px; font-size: 28px; opacity: 0; animation: subir linear infinite; }
+  @keyframes subir { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: .5; } 90% { opacity: .5; } 100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; } }
+  .contenedor { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { text-align: center; color: white; padding: 10px 0 20px; animation: bajar .8s ease both; }
+  @keyframes bajar { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: .5px; }
+  header .emoji { display: inline-block; animation: campana 4s ease-in-out infinite; }
+  @keyframes campana { 0%, 70%, 100% { transform: rotate(0deg); } 80% { transform: rotate(20deg); } 90% { transform: rotate(-20deg); } }
+  header p { margin: 6px 0 0; opacity: .85; font-size: 15px; }
+  .tarjeta { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; animation: aparecer .7s ease forwards; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  .tarjeta h2 { margin: 0 0 10px; font-size: 17px; color: #2c5364; }
   label { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; }
   small { color: #6a7a85; }
-  input, select { width: 100%; padding: 13px; font-size: 18px; margin-top: 4px; border: 2px solid #dde5ea; border-radius: 10px; background: #f7fafc; }
+  .tasas { list-style: none; margin: 0; padding: 0; }
+  .tasas li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 10px; margin-top: 6px; border-radius: 10px; background: #f3f8f6; font-size: 15px; }
+  .tasas li b { color: #1f7a54; }
+  .selector { display: flex; align-items: flex-end; gap: 8px; }
+  .selector > div { flex: 1; min-width: 0; }
+  #cruzar { flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: #2c5364; color: white; font-size: 22px; transition: transform .4s ease; }
+  #cruzar.girado { transform: rotate(180deg); }
+  input, select { width: 100%; padding: 13px; font-size: 18px; margin-top: 4px; border: 2px solid #dde5ea; border-radius: 10px; background: #f7fafc; color: #1b2a33; }
   input:focus, select:focus { outline: none; border-color: #2c9d6e; background: white; }
-  .fila { display: flex; gap: 10px; }
-  .fila > div { flex: 1; }
-  button.principal { width: 100%; padding: 16px; font-size: 19px; font-weight: 700; margin-top: 18px; background: linear-gradient(135deg, #2c9d6e, #1f7a54); color: white; border: none; border-radius: 12px; }
-  button.principal:active { transform: scale(0.98); }
-  #resultado { display: none; margin-top: 16px; padding: 16px; background: #e9f7ef; border: 2px solid #2c9d6e; border-radius: 12px; font-size: 17px; line-height: 1.7; }
-  #resultado .grande { font-size: 26px; font-weight: 800; color: #1f7a54; }
+  button.principal { position: relative; overflow: hidden; width: 100%; padding: 16px; font-size: 19px; font-weight: 700; margin-top: 18px; background: linear-gradient(135deg, #2c9d6e, #1f7a54); color: white; border: none; border-radius: 12px; transition: transform .15s ease; }
+  button.principal:active { transform: scale(.97); }
+  button.principal::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: brillo 3s infinite; }
+  @keyframes brillo { 0% { left: -100%; } 60%, 100% { left: 160%; } }
+  #resultado { display: none; margin-top: 16px; padding: 16px; background: #e9f7ef; border: 2px solid #2c9d6e; border-radius: 12px; line-height: 1.5; text-align: center; }
+  #resultado.pop { animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
+  #resultado .etiqueta { margin-top: 6px; font-size: 14px; color: #4a5a65; }
+  #resultado .dato { font-size: 20px; font-weight: 700; }
+  #resultado .grande { font-size: 32px; font-weight: 800; color: #1f7a54; }
+  #resultado .tasa { margin-top: 10px; font-size: 13px; color: #5b6b75; }
   #resultado.error { background: #fdecea; border-color: #d9534f; color: #a94442; }
   .contacto { text-align: center; }
-  .contacto a.boton { display: block; padding: 14px; margin-top: 10px; border-radius: 12px; color: white; text-decoration: none; font-size: 18px; font-weight: 700; }
+  a.boton { display: block; padding: 14px; margin-top: 10px; border-radius: 12px; color: white; text-decoration: none; font-size: 18px; font-weight: 700; }
+  .whatsapp { background: #25d366; animation: latido 2s infinite; }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.6); } 70% { box-shadow: 0 0 0 14px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
   .llamar { background: #2c5364; }
-  .whatsapp { background: #25d366; }
-  #qr { margin-top: 14px; }
-  #qr img { width: 180px; height: 180px; border-radius: 10px; border: 4px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
-  footer { text-align: center; color: white; opacity: 0.6; font-size: 13px; }
+  #qr { margin-top: 16px; }
+  #qr img { width: 180px; height: 180px; border-radius: 10px; border: 4px solid white; box-shadow: 0 2px 10px rgba(0,0,0,.15); animation: flotar 3s ease-in-out infinite; }
+  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  footer { text-align: center; color: white; opacity: .65; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .tarjeta { opacity: 1; }
+  }
 </style>
 </head>
 <body>
-<div class="contenedor">
+
+<div class='monedas' aria-hidden='true'>
+  <span style='left: 6%; animation-duration: 11s; animation-delay: 0s'>💵</span>
+  <span style='left: 20%; animation-duration: 14s; animation-delay: 3s'>🪙</span>
+  <span style='left: 36%; animation-duration: 12s; animation-delay: 6s'>💱</span>
+  <span style='left: 52%; animation-duration: 15s; animation-delay: 1s'>💵</span>
+  <span style='left: 68%; animation-duration: 13s; animation-delay: 8s'>🪙</span>
+  <span style='left: 84%; animation-duration: 16s; animation-delay: 4s'>💵</span>
+</div>
+
+<div class='contenedor'>
 
 <header>
-  <h1>Casa de cambios</h1>
-  <p>Pesos chilenos · Bolivianos · Dólares</p>
+  <h1><span class='emoji'>💱</span> Casa de cambios</h1>
+  <p>Cotiza tu cambio al instante</p>
 </header>
 
-<div class="tarjeta">
-  <h2>Valores del día (Binance)</h2>
-  <div class="fila">
-    <div>
-      <label>1 USD en CLP</label>
-      <input id="usdClp" type="number" step="any" inputmode="decimal" placeholder="1058">
-    </div>
-    <div>
-      <label>1 USD en BOB</label>
-      <input id="usdBob" type="number" step="any" inputmode="decimal" placeholder="10">
-    </div>
-  </div>
-  <small>En bolivianos usa el precio de venta, que es el que te pagan.</small>
+<div class='tarjeta' style='animation-delay: .15s'>
+  <h2>Tasas del día</h2>
+  <ul class='tasas' id='listaTasas'></ul>
 </div>
 
-<div class="tarjeta">
-  <h2>Operación</h2>
-  <div class="fila">
+<div class='tarjeta' style='animation-delay: .3s'>
+  <h2>Cotiza tu cambio</h2>
+  <div class='selector'>
     <div>
-      <label>Entrega</label>
-      <select id="origen">
-        <option value="CLP">CLP</option>
-        <option value="BOB">BOB</option>
-        <option value="USD">USD</option>
+      <label>Entregas</label>
+      <select id='origen'>
+        <option value='CLP'>🇨🇱 CLP</option>
+        <option value='BOB'>🇧🇴 BOB</option>
+        <option value='USD'>🇺🇸 USD</option>
       </select>
     </div>
+    <button id='cruzar' type='button' title='Invertir monedas'>⇄</button>
     <div>
-      <label>Recibe</label>
-      <select id="destino">
-        <option value="BOB">BOB</option>
-        <option value="CLP">CLP</option>
-        <option value="USD">USD</option>
+      <label>Recibes</label>
+      <select id='destino'>
+        <option value='BOB'>🇧🇴 BOB</option>
+        <option value='CLP'>🇨🇱 CLP</option>
+        <option value='USD'>🇺🇸 USD</option>
       </select>
     </div>
   </div>
-  <label>Monto que entrega el cliente</label>
-  <input id="monto" type="number" step="any" inputmode="decimal" placeholder="50000">
-  <label>Mi ganancia (en la moneda que entrega)</label>
-  <input id="ganancia" type="number" step="any" inputmode="decimal" value="0">
-  <button class="principal" onclick="calcular()">Calcular</button>
-  <div id="resultado"></div>
+  <label>Monto que entregas</label>
+  <input id='monto' type='number' step='any' inputmode='decimal' placeholder='Ej: 50000'>
+  <button class='principal' id='btnCalcular' type='button'>Calcular</button>
+  <div id='resultado'></div>
 </div>
 
-<div class="tarjeta contacto">
-  <h2>Contacto</h2>
-  <a class="boton llamar" href="tel:+56988363889">Llamar al +56 9 8836 3889</a>
-  <a class="boton whatsapp" href="https://wa.me/56988363889" target="_blank">Escríbeme por WhatsApp</a>
-  <div id="qr">
-    <img alt="QR de WhatsApp" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https%3A%2F%2Fwa.me%2F56988363889">
+<div class='tarjeta contacto' style='animation-delay: .45s'>
+  <h2>Pide tu cambio</h2>
+  <a class='boton whatsapp' id='enlaceWsp' href='https://wa.me/56988363889' target='_blank'>Escríbeme por WhatsApp</a>
+  <a class='boton llamar' href='tel:+56988363889'>Llamar al +56 9 8836 3889</a>
+  <div id='qr'>
+    <img alt='QR de WhatsApp' src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fwa.me%2F56988363889'>
     <br><small>Escanea para abrir WhatsApp</small>
   </div>
 </div>
 
-<footer>Valores referenciales del día</footer>
+<footer>Valores referenciales. Se confirman al momento de la operación.</footer>
 </div>
 
 <script>
-function aUSD(m, monto, c, b) {
-  if (m === 'USD') return monto;
-  if (m === 'CLP') return monto / c;
-  return monto / b;
+// ===== TASAS DEL DÍA: edita solo estos números cada día =====
+// Cada línea dice: por cada 'base' que entrega el cliente, cuánto recibe.
+// Tu ganancia ya va incluida en estos números.
+var TASAS = [
+  { de: 'CLP', a: 'BOB', base: 1000, recibe: 11.3 },
+  { de: 'BOB', a: 'CLP', base: 1,    recibe: 86 },
+  { de: 'CLP', a: 'USD', base: 1000, recibe: 0.94 },
+  { de: 'USD', a: 'CLP', base: 1,    recibe: 1050 },
+  { de: 'BOB', a: 'USD', base: 100,  recibe: 8.2 },
+  { de: 'USD', a: 'BOB', base: 1,    recibe: 11.9 }
+];
+// ============================================================
+
+var NUMERO = '56988363889';
+var BANDERA = { CLP: '🇨🇱', BOB: '🇧🇴', USD: '🇺🇸' };
+var DECIMALES = { CLP: 0, BOB: 2, USD: 2 };
+var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var idAnimacion = 0;
+
+function el(id) { return document.getElementById(id); }
+function fmt(n, dec) { return n.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function fmtLibre(n) { return n.toLocaleString('es-CL', { maximumFractionDigits: 4 }); }
+
+function buscarTasa(de, a) {
+  for (var i = 0; i < TASAS.length; i++) {
+    if (TASAS[i].de === de && TASAS[i].a === a) { return TASAS[i]; }
+  }
+  return null;
 }
-function desdeUSD(m, usd, c, b) {
-  if (m === 'USD') return usd;
-  if (m === 'CLP') return usd * c;
-  return usd * b;
+
+function pintarTasas() {
+  var html = '';
+  for (var i = 0; i < TASAS.length; i++) {
+    var t = TASAS[i];
+    html += '<li><span>' + BANDERA[t.de] + ' ' + fmtLibre(t.base) + ' ' + t.de + '</span><b>' + BANDERA[t.a] + ' ' + fmtLibre(t.recibe) + ' ' + t.a + '</b></li>';
+  }
+  el('listaTasas').innerHTML = html;
 }
-function calcular() {
-  var c = parseFloat(document.getElementById('usdClp').value);
-  var b = parseFloat(document.getElementById('usdBob').value);
-  var o = document.getElementById('origen').value;
-  var d = document.getElementById('destino').value;
-  var monto = parseFloat(document.getElementById('monto').value);
-  var g = parseFloat(document.getElementById('ganancia').value) || 0;
-  var r = document.getElementById('resultado');
-  r.style.display = 'block';
+
+function animarNumero(nodo, hasta, dec) {
+  idAnimacion++;
+  var mio = idAnimacion;
+  if (reducir) { nodo.textContent = fmt(hasta, dec); return; }
+  var inicio = null;
+  function paso(t) {
+    if (mio !== idAnimacion) { return; }
+    if (inicio === null) { inicio = t; }
+    var p = Math.min((t - inicio) / 700, 1);
+    var suave = 1 - Math.pow(1 - p, 3);
+    nodo.textContent = fmt(hasta * suave, dec);
+    if (p < 1) { requestAnimationFrame(paso); }
+  }
+  requestAnimationFrame(paso);
+}
+
+function calcular(silencioso) {
+  var o = el('origen').value;
+  var d = el('destino').value;
+  var monto = parseFloat(el('monto').value);
+  var r = el('resultado');
+  var estabaOculto = r.style.display !== 'block';
+  if (!monto || monto <= 0) {
+    el('enlaceWsp').href = 'https://wa.me/' + NUMERO;
+    if (silencioso) { r.style.display = 'none'; return; }
+    r.className = 'error';
+    r.style.display = 'block';
+    r.innerHTML = 'Escribe el monto que quieres cambiar.';
+    return;
+  }
+  var t = buscarTasa(o, d);
+  if (!t) {
+    r.className = 'error';
+    r.style.display = 'block';
+    r.innerHTML = 'Esa combinación no está disponible.';
+    return;
+  }
+  var recibe = monto / t.base * t.recibe;
   r.className = '';
-  if (!c || !b || !monto) { r.className = 'error'; r.innerHTML = 'Completa los valores de Binance y el monto.'; return; }
-  if (o === d) { r.className = 'error'; r.innerHTML = 'Elige monedas distintas.'; return; }
-  if (g >= monto) { r.className = 'error'; r.innerHTML = 'La ganancia no puede ser mayor o igual al monto.'; return; }
-  var neto = monto - g;
-  var usd = aUSD(o, neto, c, b);
-  var recibe = desdeUSD(d, usd, c, b);
-  var tc = recibe / monto;
-  var f = function(n, dec) { return n.toLocaleString('es-CL', {maximumFractionDigits: dec}); };
-  r.innerHTML = 'Entrega: <b>' + f(monto, 2) + ' ' + o + '</b><br>' +
-    'Ganancia: <b>' + f(g, 2) + ' ' + o + '</b><br>' +
-    'Recibe: <span class="grande">' + f(recibe, 2) + ' ' + d + '</span><br>' +
-    '<small>Tipo de cambio aplicado: ' + tc.toLocaleString('es-CL', {maximumFractionDigits: 4}) + ' ' + d + ' por 1 ' + o + '</small>';
+  r.style.display = 'block';
+  r.innerHTML = `<div class='etiqueta'>Entregas</div><div class='dato'>${fmtLibre(monto)} ${o}</div><div class='etiqueta'>Recibes</div><div class='grande'><span id='numRecibe'>0</span> ${d}</div><div class='tasa'>Tasa: por cada ${fmtLibre(t.base)} ${o} recibes ${fmtLibre(t.recibe)} ${d}</div>`;
+  animarNumero(el('numRecibe'), recibe, DECIMALES[d]);
+  if (!silencioso || estabaOculto) {
+    r.classList.remove('pop');
+    void r.offsetWidth;
+    r.classList.add('pop');
+  }
+  var mensaje = 'Hola, quiero cambiar ' + fmtLibre(monto) + ' ' + o + ' a ' + d + ' (aprox. ' + fmt(recibe, DECIMALES[d]) + ' ' + d + ')';
+  el('enlaceWsp').href = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensaje);
 }
+
+function evitarIgual(cambiado) {
+  var o = el('origen');
+  var d = el('destino');
+  if (o.value !== d.value) { return; }
+  var otro = cambiado === 'origen' ? d : o;
+  var opciones = ['CLP', 'BOB', 'USD'];
+  for (var i = 0; i < opciones.length; i++) {
+    if (opciones[i] !== o.value) { otro.value = opciones[i]; return; }
+  }
+}
+
+el('origen').addEventListener('change', function () { evitarIgual('origen'); calcular(true); });
+el('destino').addEventListener('change', function () { evitarIgual('destino'); calcular(true); });
+el('monto').addEventListener('input', function () { calcular(true); });
+el('monto').addEventListener('keydown', function (e) { if (e.key === 'Enter') { calcular(false); } });
+el('btnCalcular').addEventListener('click', function () { calcular(false); });
+el('cruzar').addEventListener('click', function () {
+  var o = el('origen');
+  var d = el('destino');
+  var tmp = o.value;
+  o.value = d.value;
+  d.value = tmp;
+  this.classList.toggle('girado');
+  calcular(true);
+});
+
+pintarTasas();
 </script>
 </body>
 </html>
