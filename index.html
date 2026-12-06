@@ -5,75 +5,131 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casa de cambios</title>
 <style>
-  body { font-family: -apple-system, sans-serif; max-width: 480px; margin: 20px auto; padding: 0 16px; }
-  h1 { font-size: 22px; }
-  label { display: block; margin-top: 14px; font-weight: 600; }
-  input, select { width: 100%; padding: 12px; font-size: 18px; margin-top: 4px; box-sizing: border-box; }
-  button { width: 100%; padding: 14px; font-size: 18px; margin-top: 20px; background: #0a7; color: white; border: none; border-radius: 8px; }
-  #resultado { margin-top: 20px; padding: 14px; background: #eef; border-radius: 8px; font-size: 18px; line-height: 1.5; }
-  small { color: #555; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(160deg, #0f2027, #203a43, #2c5364); min-height: 100vh; color: #1b2a33; }
+  .contenedor { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { text-align: center; color: white; padding: 10px 0 20px; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+  header p { margin: 6px 0 0; opacity: 0.8; font-size: 15px; }
+  .tarjeta { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+  .tarjeta h2 { margin: 0 0 8px; font-size: 17px; color: #2c5364; }
+  label { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; }
+  small { color: #6a7a85; }
+  input, select { width: 100%; padding: 13px; font-size: 18px; margin-top: 4px; border: 2px solid #dde5ea; border-radius: 10px; background: #f7fafc; }
+  input:focus, select:focus { outline: none; border-color: #2c9d6e; background: white; }
+  .fila { display: flex; gap: 10px; }
+  .fila > div { flex: 1; }
+  button.principal { width: 100%; padding: 16px; font-size: 19px; font-weight: 700; margin-top: 18px; background: linear-gradient(135deg, #2c9d6e, #1f7a54); color: white; border: none; border-radius: 12px; }
+  button.principal:active { transform: scale(0.98); }
+  #resultado { display: none; margin-top: 16px; padding: 16px; background: #e9f7ef; border: 2px solid #2c9d6e; border-radius: 12px; font-size: 17px; line-height: 1.7; }
+  #resultado .grande { font-size: 26px; font-weight: 800; color: #1f7a54; }
+  #resultado.error { background: #fdecea; border-color: #d9534f; color: #a94442; }
+  .contacto { text-align: center; }
+  .contacto a.boton { display: block; padding: 14px; margin-top: 10px; border-radius: 12px; color: white; text-decoration: none; font-size: 18px; font-weight: 700; }
+  .llamar { background: #2c5364; }
+  .whatsapp { background: #25d366; }
+  #qr { margin-top: 14px; }
+  #qr img { width: 180px; height: 180px; border-radius: 10px; border: 4px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+  footer { text-align: center; color: white; opacity: 0.6; font-size: 13px; }
 </style>
 </head>
 <body>
-<h1>Casa de cambios</h1>
+<div class="contenedor">
 
-<label>Valores de Binance (mercado paralelo)</label>
-<small>Cuántos pesos chilenos vale 1 dólar</small>
-<input id="usdClp" type="number" step="any" placeholder="Ej: 950">
-<small>Cuántos bolivianos vale 1 dólar</small>
-<input id="usdBob" type="number" step="any" placeholder="Ej: 10">
+<header>
+  <h1>Casa de cambios</h1>
+  <p>Pesos chilenos · Bolivianos · Dólares</p>
+</header>
 
-<label>Moneda que entrega el cliente</label>
-<select id="origen">
-  <option value="CLP">Pesos chilenos (CLP)</option>
-  <option value="BOB">Bolivianos (BOB)</option>
-  <option value="USD">Dólares (USD)</option>
-</select>
+<div class="tarjeta">
+  <h2>Valores del día (Binance)</h2>
+  <div class="fila">
+    <div>
+      <label>1 USD en CLP</label>
+      <input id="usdClp" type="number" step="any" inputmode="decimal" placeholder="1058">
+    </div>
+    <div>
+      <label>1 USD en BOB</label>
+      <input id="usdBob" type="number" step="any" inputmode="decimal" placeholder="10">
+    </div>
+  </div>
+  <small>En bolivianos usa el precio de venta, que es el que te pagan.</small>
+</div>
 
-<label>Moneda que recibe el cliente</label>
-<select id="destino">
-  <option value="BOB">Bolivianos (BOB)</option>
-  <option value="CLP">Pesos chilenos (CLP)</option>
-  <option value="USD">Dólares (USD)</option>
-</select>
+<div class="tarjeta">
+  <h2>Operación</h2>
+  <div class="fila">
+    <div>
+      <label>Entrega</label>
+      <select id="origen">
+        <option value="CLP">CLP</option>
+        <option value="BOB">BOB</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+    <div>
+      <label>Recibe</label>
+      <select id="destino">
+        <option value="BOB">BOB</option>
+        <option value="CLP">CLP</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+  </div>
+  <label>Monto que entrega el cliente</label>
+  <input id="monto" type="number" step="any" inputmode="decimal" placeholder="50000">
+  <label>Mi ganancia (en la moneda que entrega)</label>
+  <input id="ganancia" type="number" step="any" inputmode="decimal" value="0">
+  <button class="principal" onclick="calcular()">Calcular</button>
+  <div id="resultado"></div>
+</div>
 
-<label>Monto que entrega el cliente</label>
-<input id="monto" type="number" step="any" placeholder="Ej: 50000">
+<div class="tarjeta contacto">
+  <h2>Contacto</h2>
+  <a class="boton llamar" href="tel:+56988363889">Llamar al +56 9 8836 3889</a>
+  <a class="boton whatsapp" href="https://wa.me/56988363889" target="_blank">Escríbeme por WhatsApp</a>
+  <div id="qr">
+    <img alt="QR de WhatsApp" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https%3A%2F%2Fwa.me%2F56988363889">
+    <br><small>Escanea para abrir WhatsApp</small>
+  </div>
+</div>
 
-<label>Mi ganancia (en la moneda que entrega el cliente)</label>
-<input id="ganancia" type="number" step="any" placeholder="Ej: 2000" value="0">
-
-<button onclick="calcular()">Calcular</button>
-<div id="resultado"></div>
+<footer>Valores referenciales del día</footer>
+</div>
 
 <script>
-function aUSD(moneda, monto, usdClp, usdBob) {
-  if (moneda === 'USD') return monto;
-  if (moneda === 'CLP') return monto / usdClp;
-  if (moneda === 'BOB') return monto / usdBob;
+function aUSD(m, monto, c, b) {
+  if (m === 'USD') return monto;
+  if (m === 'CLP') return monto / c;
+  return monto / b;
 }
-function desdeUSD(moneda, usd, usdClp, usdBob) {
-  if (moneda === 'USD') return usd;
-  if (moneda === 'CLP') return usd * usdClp;
-  if (moneda === 'BOB') return usd * usdBob;
+function desdeUSD(m, usd, c, b) {
+  if (m === 'USD') return usd;
+  if (m === 'CLP') return usd * c;
+  return usd * b;
 }
 function calcular() {
-  var usdClp = parseFloat(document.getElementById('usdClp').value);
-  var usdBob = parseFloat(document.getElementById('usdBob').value);
-  var origen = document.getElementById('origen').value;
-  var destino = document.getElementById('destino').value;
+  var c = parseFloat(document.getElementById('usdClp').value);
+  var b = parseFloat(document.getElementById('usdBob').value);
+  var o = document.getElementById('origen').value;
+  var d = document.getElementById('destino').value;
   var monto = parseFloat(document.getElementById('monto').value);
-  var ganancia = parseFloat(document.getElementById('ganancia').value) || 0;
+  var g = parseFloat(document.getElementById('ganancia').value) || 0;
   var r = document.getElementById('resultado');
-  if (!usdClp || !usdBob || !monto) { r.innerHTML = 'Completa los valores de Binance y el monto.'; return; }
-  if (origen === destino) { r.innerHTML = 'Elige monedas distintas.'; return; }
-  if (ganancia >= monto) { r.innerHTML = 'La ganancia no puede ser mayor o igual al monto.'; return; }
-  var neto = monto - ganancia;
-  var usd = aUSD(origen, neto, usdClp, usdBob);
-  var recibe = desdeUSD(destino, usd, usdClp, usdBob);
-  r.innerHTML = 'El cliente entrega: <b>' + monto.toLocaleString('es-CL') + ' ' + origen + '</b><br>' +
-    'Mi ganancia: <b>' + ganancia.toLocaleString('es-CL') + ' ' + origen + '</b><br>' +
-    'El cliente recibe: <b>' + recibe.toLocaleString('es-CL', {maximumFractionDigits: 2}) + ' ' + destino + '</b>';
+  r.style.display = 'block';
+  r.className = '';
+  if (!c || !b || !monto) { r.className = 'error'; r.innerHTML = 'Completa los valores de Binance y el monto.'; return; }
+  if (o === d) { r.className = 'error'; r.innerHTML = 'Elige monedas distintas.'; return; }
+  if (g >= monto) { r.className = 'error'; r.innerHTML = 'La ganancia no puede ser mayor o igual al monto.'; return; }
+  var neto = monto - g;
+  var usd = aUSD(o, neto, c, b);
+  var recibe = desdeUSD(d, usd, c, b);
+  var tc = recibe / monto;
+  var f = function(n, dec) { return n.toLocaleString('es-CL', {maximumFractionDigits: dec}); };
+  r.innerHTML = 'Entrega: <b>' + f(monto, 2) + ' ' + o + '</b><br>' +
+    'Ganancia: <b>' + f(g, 2) + ' ' + o + '</b><br>' +
+    'Recibe: <span class="grande">' + f(recibe, 2) + ' ' + d + '</span><br>' +
+    '<small>Tipo de cambio aplicado: ' + tc.toLocaleString('es-CL', {maximumFractionDigits: 4}) + ' ' + d + ' por 1 ' + o + '</small>';
 }
 </script>
 </body>
