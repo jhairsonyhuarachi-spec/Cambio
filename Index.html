@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa de cambios</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 480px; margin: 20px auto; padding: 0 16px; }
+  h1 { font-size: 22px; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input, select { width: 100%; padding: 12px; font-size: 18px; margin-top: 4px; box-sizing: border-box; }
+  button { width: 100%; padding: 14px; font-size: 18px; margin-top: 20px; background: #0a7; color: white; border: none; border-radius: 8px; }
+  #resultado { margin-top: 20px; padding: 14px; background: #eef; border-radius: 8px; font-size: 18px; line-height: 1.5; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<h1>Casa de cambios</h1>
+
+<label>Valores de Binance (mercado paralelo)</label>
+<small>Cuántos pesos chilenos vale 1 dólar</small>
+<input id="usdClp" type="number" step="any" placeholder="Ej: 950">
+<small>Cuántos bolivianos vale 1 dólar</small>
+<input id="usdBob" type="number" step="any" placeholder="Ej: 10">
+
+<label>Moneda que entrega el cliente</label>
+<select id="origen">
+  <option value="CLP">Pesos chilenos (CLP)</option>
+  <option value="BOB">Bolivianos (BOB)</option>
+  <option value="USD">Dólares (USD)</option>
+</select>
+
+<label>Moneda que recibe el cliente</label>
+<select id="destino">
+  <option value="BOB">Bolivianos (BOB)</option>
+  <option value="CLP">Pesos chilenos (CLP)</option>
+  <option value="USD">Dólares (USD)</option>
+</select>
+
+<label>Monto que entrega el cliente</label>
+<input id="monto" type="number" step="any" placeholder="Ej: 50000">
+
+<label>Mi ganancia (en la moneda que entrega el cliente)</label>
+<input id="ganancia" type="number" step="any" placeholder="Ej: 2000" value="0">
+
+<button onclick="calcular()">Calcular</button>
+<div id="resultado"></div>
+
+<script>
+function aUSD(moneda, monto, usdClp, usdBob) {
+  if (moneda === 'USD') return monto;
+  if (moneda === 'CLP') return monto / usdClp;
+  if (moneda === 'BOB') return monto / usdBob;
+}
+function desdeUSD(moneda, usd, usdClp, usdBob) {
+  if (moneda === 'USD') return usd;
+  if (moneda === 'CLP') return usd * usdClp;
+  if (moneda === 'BOB') return usd * usdBob;
+}
+function calcular() {
+  var usdClp = parseFloat(document.getElementById('usdClp').value);
+  var usdBob = parseFloat(document.getElementById('usdBob').value);
+  var origen = document.getElementById('origen').value;
+  var destino = document.getElementById('destino').value;
+  var monto = parseFloat(document.getElementById('monto').value);
+  var ganancia = parseFloat(document.getElementById('ganancia').value) || 0;
+  var r = document.getElementById('resultado');
+  if (!usdClp || !usdBob || !monto) { r.innerHTML = 'Completa los valores de Binance y el monto.'; return; }
+  if (origen === destino) { r.innerHTML = 'Elige monedas distintas.'; return; }
+  if (ganancia >= monto) { r.innerHTML = 'La ganancia no puede ser mayor o igual al monto.'; return; }
+  var neto = monto - ganancia;
+  var usd = aUSD(origen, neto, usdClp, usdBob);
+  var recibe = desdeUSD(destino, usd, usdClp, usdBob);
+  r.innerHTML = 'El cliente entrega: <b>' + monto.toLocaleString('es-CL') + ' ' + origen + '</b><br>' +
+    'Mi ganancia: <b>' + ganancia.toLocaleString('es-CL') + ' ' + origen + '</b><br>' +
+    'El cliente recibe: <b>' + recibe.toLocaleString('es-CL', {maximumFractionDigits: 2}) + ' ' + destino + '</b>';
+}
+</script>
+</body>
+</html>
