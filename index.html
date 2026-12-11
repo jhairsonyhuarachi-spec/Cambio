@@ -85,7 +85,7 @@
 
 <header>
   <h1><span class='emoji'>💱</span> <span class='titulo'>Casa de cambios</span></h1>
-  <p>Cotiza tu cambio al instante</p>
+  <p>Envíos de dinero entre Chile y Bolivia</p>
 </header>
 
 <div class='tarjeta' style='animation-delay: .15s'>
@@ -94,14 +94,13 @@
 </div>
 
 <div class='tarjeta' style='animation-delay: .3s'>
-  <h2>Cotiza tu cambio</h2>
+  <h2>Cotiza tu envío</h2>
   <div class='selector'>
     <div>
       <label>Entregas</label>
       <select id='origen'>
         <option value='CLP'>🇨🇱 CLP</option>
         <option value='BOB'>🇧🇴 BOB</option>
-        <option value='USD'>🇺🇸 USD</option>
       </select>
     </div>
     <button id='cruzar' type='button' title='Invertir monedas'>⇄</button>
@@ -110,7 +109,6 @@
       <select id='destino'>
         <option value='BOB'>🇧🇴 BOB</option>
         <option value='CLP'>🇨🇱 CLP</option>
-        <option value='USD'>🇺🇸 USD</option>
       </select>
     </div>
   </div>
@@ -121,7 +119,7 @@
 </div>
 
 <div class='tarjeta contacto' style='animation-delay: .45s'>
-  <h2>Pide tu cambio</h2>
+  <h2>Pide tu envío</h2>
   <a class='boton whatsapp' id='enlaceWsp' href='https://wa.me/56988363889' target='_blank'>Escríbeme por WhatsApp</a>
   <a class='boton llamar' href='tel:+56988363889'>Llamar al +56 9 8836 3889</a>
   <div id='qr'>
@@ -134,22 +132,18 @@
 </div>
 
 <script>
-// ===== TASAS DEL DÍA: edita solo estos números cada día =====
+// ===== TASAS DEL DÍA: edita solo estos dos números cada día =====
 // Cada línea dice: por cada 'base' que entrega el cliente, cuánto recibe.
 // Tu ganancia ya va incluida en estos números.
 var TASAS = [
   { de: 'CLP', a: 'BOB', base: 1000, recibe: 11.3 },
-  { de: 'BOB', a: 'CLP', base: 1,    recibe: 86 },
-  { de: 'CLP', a: 'USD', base: 1000, recibe: 0.94 },
-  { de: 'USD', a: 'CLP', base: 1,    recibe: 1050 },
-  { de: 'BOB', a: 'USD', base: 100,  recibe: 8.2 },
-  { de: 'USD', a: 'BOB', base: 1,    recibe: 11.9 }
+  { de: 'BOB', a: 'CLP', base: 1,    recibe: 86 }
 ];
-// ============================================================
+// ================================================================
 
 var NUMERO = '56988363889';
-var BANDERA = { CLP: '🇨🇱', BOB: '🇧🇴', USD: '🇺🇸' };
-var DECIMALES = { CLP: 0, BOB: 2, USD: 2 };
+var BANDERA = { CLP: '🇨🇱', BOB: '🇧🇴' };
+var DECIMALES = { CLP: 0, BOB: 2 };
 var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var idAnimacion = 0;
 
@@ -200,7 +194,7 @@ function calcular(silencioso) {
     if (silencioso) { r.style.display = 'none'; return; }
     r.className = 'error';
     r.style.display = 'block';
-    r.innerHTML = 'Escribe el monto que quieres cambiar.';
+    r.innerHTML = 'Escribe el monto que quieres enviar.';
     return;
   }
   var t = buscarTasa(o, d);
@@ -220,7 +214,7 @@ function calcular(silencioso) {
     void r.offsetWidth;
     r.classList.add('pop');
   }
-  var mensaje = 'Hola, quiero cambiar ' + fmtLibre(monto) + ' ' + o + ' a ' + d + ' (aprox. ' + fmt(recibe, DECIMALES[d]) + ' ' + d + ')';
+  var mensaje = 'Hola, quiero enviar ' + fmtLibre(monto) + ' ' + o + ' a ' + d + ' (aprox. ' + fmt(recibe, DECIMALES[d]) + ' ' + d + ')';
   el('enlaceWsp').href = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensaje);
 }
 
@@ -229,7 +223,7 @@ function evitarIgual(cambiado) {
   var d = el('destino');
   if (o.value !== d.value) { return; }
   var otro = cambiado === 'origen' ? d : o;
-  var opciones = ['CLP', 'BOB', 'USD'];
+  var opciones = ['CLP', 'BOB'];
   for (var i = 0; i < opciones.length; i++) {
     if (opciones[i] !== o.value) { otro.value = opciones[i]; return; }
   }
