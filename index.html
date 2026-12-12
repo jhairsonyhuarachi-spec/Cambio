@@ -30,8 +30,10 @@
   label { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; color: #c3cfda; }
   small { color: var(--suave); }
   .tasas { list-style: none; margin: 0; padding: 0; }
-  .tasas li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; margin-top: 6px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 15px; }
+  .tasas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 10px 12px; margin-top: 6px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 15px; }
   .tasas li b { color: var(--acento); }
+  .tasas li.grupo { display: block; background: none; border: none; padding: 10px 2px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--suave); }
+  .tasas li.nota, .tasas li.aviso { justify-content: center; background: none; border: none; font-size: 13px; color: var(--suave); }
   .selector { display: flex; align-items: flex-end; gap: 8px; }
   .selector > div { flex: 1; min-width: 0; }
   #cruzar { flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #04130d; font-size: 22px; font-weight: 800; transition: transform .4s ease; }
@@ -90,7 +92,7 @@
 
 <div class='tarjeta' style='animation-delay: .15s'>
   <h2>Tasas del día</h2>
-  <ul class='tasas' id='listaTasas'></ul>
+  <ul class='tasas' id='listaTasas'><li class='aviso'>Cargando tasas…</li></ul>
 </div>
 
 <div class='tarjeta' style='animation-delay: .3s'>
@@ -132,39 +134,106 @@
 </div>
 
 <script>
-// ===== TASAS DEL DÍA: edita solo estos dos números cada día =====
-// Cada línea dice: por cada 'base' que entrega el cliente, cuánto recibe.
-// Tu ganancia ya va incluida en estos números.
-var TASAS = [
-  { de: 'CLP', a: 'BOB', base: 1000, recibe: 11.3 },
-  { de: 'BOB', a: 'CLP', base: 1,    recibe: 86 }
-];
-// ================================================================
-
+// Las tasas se leen solas desde tu hoja de Google. No hay nada que editar aquí.
+var URL_TASAS = 'https://script.google.com/macros/s/AKfycbxVKGGgGWnSS9aEP4omY4dfgoK1JjwpeenJKdgkvFTvrwLBD8rzYxTm0buWFMwkLalNMw/exec';
 var NUMERO = '56988363889';
 var BANDERA = { CLP: '🇨🇱', BOB: '🇧🇴' };
 var DECIMALES = { CLP: 0, BOB: 2 };
+var BASE = { 'CLP-BOB': 1000, 'BOB-CLP': 1 };
+var TRAMOS = [];
+var ACTUALIZADO = '';
+var huella = '';
+var estadoCarga = 'cargando';
 var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var idAnimacion = 0;
 
 function el(id) { return document.getElementById(id); }
 function fmt(n, dec) { return n.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
 function fmtLibre(n) { return n.toLocaleString('es-CL', { maximumFractionDigits: 4 }); }
+function escapar(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-function buscarTasa(de, a) {
-  for (var i = 0; i < TASAS.length; i++) {
-    if (TASAS[i].de === de && TASAS[i].a === a) { return TASAS[i]; }
+function buscarTramo(envio, monto) {
+  var elegido = null;
+  for (var i = 0; i < TRAMOS.length; i++) {
+    if (TRAMOS[i].envio === envio && TRAMOS[i].desde <= monto) { elegido = TRAMOS[i]; }
   }
-  return null;
+  return elegido;
+}
+
+function minimoDe(envio) {
+  var minimo = null;
+  for (var i = 0; i < TRAMOS.length; i++) {
+    if (TRAMOS[i].envio === envio && (minimo === null || TRAMOS[i].desde < minimo)) { minimo = TRAMOS[i].desde; }
+  }
+  return minimo;
 }
 
 function pintarTasas() {
-  var html = '';
-  for (var i = 0; i < TASAS.length; i++) {
-    var t = TASAS[i];
-    html += '<li><span>' + BANDERA[t.de] + ' ' + fmtLibre(t.base) + ' ' + t.de + '</span><b>' + BANDERA[t.a] + ' ' + fmtLibre(t.recibe) + ' ' + t.a + '</b></li>';
+  var lista = el('listaTasas');
+  if (!TRAMOS.length) {
+    if (estadoCarga === 'error') {
+      lista.innerHTML = `<li class='aviso'>No pudimos cargar las tasas. Escríbeme por WhatsApp.</li>`;
+    } else {
+      lista.innerHTML = `<li class='aviso'>Cargando tasas…</li>`;
+    }
+    return;
   }
-  el('listaTasas').innerHTML = html;
+  var grupos = [
+    { envio: 'CLP-BOB', titulo: '🇨🇱 Chile → 🇧🇴 Bolivia', origen: 'CLP', destino: 'BOB' },
+    { envio: 'BOB-CLP', titulo: '🇧🇴 Bolivia → 🇨🇱 Chile', origen: 'BOB', destino: 'CLP' }
+  ];
+  var html = '';
+  for (var g = 0; g < grupos.length; g++) {
+    var gr = grupos[g];
+    var filas = [];
+    for (var i = 0; i < TRAMOS.length; i++) {
+      if (TRAMOS[i].envio === gr.envio) { filas.push(TRAMOS[i]); }
+    }
+    if (!filas.length) { continue; }
+    html += `<li class='grupo'>${gr.titulo}</li>`;
+    for (var j = 0; j < filas.length; j++) {
+      var f = filas[j];
+      var etiqueta;
+      if (f.desde === 0 && j + 1 < filas.length) {
+        etiqueta = 'Menos de ' + fmtLibre(filas[j + 1].desde) + ' ' + gr.origen;
+      } else if (f.desde === 0) {
+        etiqueta = 'Cualquier monto';
+      } else {
+        etiqueta = 'Desde ' + fmtLibre(f.desde) + ' ' + gr.origen;
+      }
+      html += `<li><span>${etiqueta}</span><b>${fmtLibre(f.tasa)} ${gr.destino} por ${fmtLibre(BASE[gr.envio])} ${gr.origen}</b></li>`;
+    }
+  }
+  if (ACTUALIZADO) { html += `<li class='nota'>Actualizado: ${escapar(ACTUALIZADO)}</li>`; }
+  lista.innerHTML = html;
+}
+
+function cargarTasas() {
+  fetch(URL_TASAS, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); })
+    .then(function (datos) {
+      var lista = [];
+      var crudos = datos.tramos || [];
+      for (var i = 0; i < crudos.length; i++) {
+        var t = crudos[i];
+        if ((t.envio === 'CLP-BOB' || t.envio === 'BOB-CLP') && typeof t.tasa === 'number' && t.tasa > 0) {
+          lista.push({ envio: t.envio, desde: Number(t.desde) || 0, tasa: t.tasa });
+        }
+      }
+      if (!lista.length) { throw new Error('vacio'); }
+      lista.sort(function (a, b) { return a.desde - b.desde; });
+      var nueva = JSON.stringify(lista) + '|' + (datos.actualizado || '');
+      estadoCarga = 'listo';
+      if (nueva === huella) { return; }
+      huella = nueva;
+      TRAMOS = lista;
+      ACTUALIZADO = datos.actualizado || '';
+      pintarTasas();
+      calcular(true);
+    })
+    .catch(function () {
+      if (!TRAMOS.length) { estadoCarga = 'error'; pintarTasas(); }
+    });
 }
 
 function animarNumero(nodo, hasta, dec) {
@@ -197,17 +266,25 @@ function calcular(silencioso) {
     r.innerHTML = 'Escribe el monto que quieres enviar.';
     return;
   }
-  var t = buscarTasa(o, d);
-  if (!t) {
+  if (!TRAMOS.length) {
     r.className = 'error';
     r.style.display = 'block';
-    r.innerHTML = 'Esa combinación no está disponible.';
+    r.innerHTML = 'Las tasas no están disponibles ahora. Escríbeme por WhatsApp.';
     return;
   }
-  var recibe = monto / t.base * t.recibe;
+  var envio = o + '-' + d;
+  var t = buscarTramo(envio, monto);
+  if (!t) {
+    var minimo = minimoDe(envio);
+    r.className = 'error';
+    r.style.display = 'block';
+    r.innerHTML = minimo === null ? 'Esa combinación no está disponible.' : 'El monto mínimo es ' + fmtLibre(minimo) + ' ' + o + '.';
+    return;
+  }
+  var recibe = monto / BASE[envio] * t.tasa;
   r.className = '';
   r.style.display = 'block';
-  r.innerHTML = `<div class='etiqueta'>Entregas</div><div class='dato'>${fmtLibre(monto)} ${o}</div><div class='etiqueta'>Recibes</div><div class='grande'><span id='numRecibe'>0</span> ${d}</div><div class='tasa'>Tasa: por cada ${fmtLibre(t.base)} ${o} recibes ${fmtLibre(t.recibe)} ${d}</div>`;
+  r.innerHTML = `<div class='etiqueta'>Entregas</div><div class='dato'>${fmtLibre(monto)} ${o}</div><div class='etiqueta'>Recibes</div><div class='grande'><span id='numRecibe'>0</span> ${d}</div><div class='tasa'>Tasa aplicada: ${fmtLibre(t.tasa)} ${d} por cada ${fmtLibre(BASE[envio])} ${o}</div>`;
   animarNumero(el('numRecibe'), recibe, DECIMALES[d]);
   if (!silencioso || estabaOculto) {
     r.classList.remove('pop');
@@ -244,7 +321,11 @@ el('cruzar').addEventListener('click', function () {
   calcular(true);
 });
 
-pintarTasas();
+cargarTasas();
+setInterval(cargarTasas, 60000);
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) { cargarTasas(); }
+});
 </script>
 </body>
 </html>
