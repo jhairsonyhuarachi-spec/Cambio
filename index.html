@@ -3,13 +3,13 @@
 <head>
 <meta charset='UTF-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<meta name='theme-color' content='#070b10'>
+<meta name='theme-color' content='#0b0806'>
 <title>Casa de cambios</title>
 <style>
-  :root { --bg: #070b10; --card: rgba(255,255,255,.06); --borde: rgba(255,255,255,.12); --texto: #e8eef4; --suave: #8a99a8; --acento: #22d3a0; --acento2: #38bdf8; color-scheme: dark; }
+  :root { --bg: #0b0806; --card: rgba(255,255,255,.06); --borde: rgba(255,255,255,.12); --texto: #f6efe7; --suave: #a8998a; --acento: #ff8a1f; --acento2: #ffc04d; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; font-family: -apple-system, 'Segoe UI', sans-serif; color: var(--texto); background: var(--bg); overflow-x: hidden; }
-  .orbe { position: fixed; width: 340px; height: 340px; border-radius: 50%; filter: blur(95px); opacity: .32; pointer-events: none; z-index: 0; animation: deriva 18s ease-in-out infinite alternate; }
+  .orbe { position: fixed; width: 340px; height: 340px; border-radius: 50%; filter: blur(95px); opacity: .3; pointer-events: none; z-index: 0; animation: deriva 18s ease-in-out infinite alternate; }
   .o1 { background: var(--acento); top: -110px; left: -100px; }
   .o2 { background: var(--acento2); bottom: -120px; right: -100px; animation-delay: -7s; }
   @keyframes deriva { to { transform: translate(70px, 50px) scale(1.18); } }
@@ -22,45 +22,54 @@
   header h1 { margin: 0; font-size: 32px; letter-spacing: .5px; }
   header .emoji { display: inline-block; animation: campana 4s ease-in-out infinite; }
   @keyframes campana { 0%, 70%, 100% { transform: rotate(0deg); } 80% { transform: rotate(20deg); } 90% { transform: rotate(-20deg); } }
-  header .titulo { background: linear-gradient(90deg, #ffffff, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  header .titulo { background: linear-gradient(90deg, #ffffff, var(--acento2), var(--acento)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
   header p { margin: 8px 0 0; color: var(--suave); font-size: 15px; }
-  .tarjeta { background: var(--card); border: 1px solid var(--borde); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.45); opacity: 0; animation: aparecer .7s ease forwards; }
+  .tarjeta { background: var(--card); border: 1px solid var(--borde); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.5); opacity: 0; animation: aparecer .7s ease forwards; }
   @keyframes aparecer { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
   .tarjeta h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--acento); }
-  label { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; color: #c3cfda; }
+  label { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; color: #d9cdbf; }
   small { color: var(--suave); }
   .tasas { list-style: none; margin: 0; padding: 0; }
   .tasas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 10px 12px; margin-top: 6px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 15px; }
-  .tasas li b { color: var(--acento); }
+  .tasas li b { color: var(--acento2); }
   .tasas li.grupo { display: block; background: none; border: none; padding: 10px 2px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--suave); }
   .tasas li.nota, .tasas li.aviso { justify-content: center; background: none; border: none; font-size: 13px; color: var(--suave); }
   .selector { display: flex; align-items: flex-end; gap: 8px; }
   .selector > div { flex: 1; min-width: 0; }
-  #cruzar { flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #04130d; font-size: 22px; font-weight: 800; transition: transform .4s ease; }
+  #cruzar { flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #1a0d02; font-size: 22px; font-weight: 800; transition: transform .4s ease; }
   #cruzar.girado { transform: rotate(180deg); }
   input, select { width: 100%; padding: 13px; font-size: 18px; margin-top: 4px; border: 1px solid var(--borde); border-radius: 12px; background: rgba(255,255,255,.07); color: var(--texto); }
-  input::placeholder { color: #66758a; }
-  input:focus, select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(34,211,160,.22); }
-  select option { background: #10161d; color: #e8eef4; }
-  button.principal { position: relative; overflow: hidden; width: 100%; padding: 16px; font-size: 19px; font-weight: 800; margin-top: 18px; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #04130d; border: none; border-radius: 14px; box-shadow: 0 8px 26px rgba(34,211,160,.35); transition: transform .15s ease; }
+  input::placeholder { color: #7d6e60; }
+  input:focus, select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(255,138,31,.25); }
+  select option { background: #17100a; color: #f6efe7; }
+  button.principal { position: relative; overflow: hidden; width: 100%; padding: 16px; font-size: 19px; font-weight: 800; margin-top: 18px; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #1a0d02; border: none; border-radius: 14px; box-shadow: 0 8px 26px rgba(255,138,31,.35); transition: transform .15s ease; }
   button.principal:active { transform: scale(.97); }
   button.principal::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); animation: brillo 3s infinite; }
   @keyframes brillo { 0% { left: -100%; } 60%, 100% { left: 160%; } }
-  #resultado { display: none; margin-top: 16px; padding: 16px; background: rgba(34,211,160,.1); border: 1px solid rgba(34,211,160,.45); border-radius: 14px; line-height: 1.5; text-align: center; }
+  #resultado { display: none; margin-top: 16px; padding: 16px; background: rgba(255,138,31,.1); border: 1px solid rgba(255,138,31,.45); border-radius: 14px; line-height: 1.5; text-align: center; }
   #resultado.pop { animation: pop .5s ease; }
   @keyframes pop { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
   #resultado .etiqueta { margin-top: 6px; font-size: 14px; color: var(--suave); }
   #resultado .dato { font-size: 20px; font-weight: 700; }
-  #resultado .grande { font-size: 34px; font-weight: 800; color: var(--acento); text-shadow: 0 0 18px rgba(34,211,160,.5); }
+  #resultado .grande { font-size: 34px; font-weight: 800; color: var(--acento2); text-shadow: 0 0 18px rgba(255,138,31,.5); }
   #resultado .tasa { margin-top: 10px; font-size: 13px; color: var(--suave); }
   #resultado.error { background: rgba(248,113,113,.12); border-color: #f87171; color: #fecaca; }
+  .nota-cuenta { margin: 0 0 4px; font-size: 13px; color: var(--suave); }
+  .cx-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-top: 6px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .cx-info { min-width: 0; }
+  .cx-etq { display: block; font-size: 12px; color: var(--suave); }
+  .cx-val { display: block; font-weight: 700; font-size: 16px; word-break: break-word; }
+  .copiar { flex: none; border: 1px solid rgba(255,138,31,.55); background: rgba(255,138,31,.12); color: var(--acento2); border-radius: 10px; padding: 9px 13px; font-size: 14px; font-weight: 700; }
+  .copiar.ok { background: var(--acento); border-color: var(--acento); color: #1a0d02; }
+  .copiar-todo { width: 100%; margin-top: 12px; padding: 13px; font-size: 16px; font-weight: 700; border-radius: 12px; border: 1px solid rgba(255,138,31,.55); background: rgba(255,138,31,.12); color: var(--acento2); }
+  .copiar-todo.ok { background: var(--acento); border-color: var(--acento); color: #1a0d02; }
   .contacto { text-align: center; }
   a.boton { display: block; padding: 14px; margin-top: 10px; border-radius: 14px; text-decoration: none; font-size: 18px; font-weight: 700; }
   .whatsapp { background: #25d366; color: #04210f; animation: latido 2s infinite; }
   @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.6); } 70% { box-shadow: 0 0 0 14px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
   .llamar { background: rgba(255,255,255,.08); border: 1px solid var(--borde); color: var(--texto); }
   #qr { margin-top: 16px; }
-  #qr img { width: 180px; height: 180px; border-radius: 12px; border: 6px solid white; box-shadow: 0 4px 24px rgba(34,211,160,.25); animation: flotar 3s ease-in-out infinite; }
+  #qr img { width: 180px; height: 180px; border-radius: 12px; border: 6px solid white; box-shadow: 0 4px 24px rgba(255,138,31,.3); animation: flotar 3s ease-in-out infinite; }
   @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   footer { text-align: center; color: var(--suave); font-size: 13px; }
   @media (prefers-reduced-motion: reduce) {
@@ -120,7 +129,14 @@
   <div id='resultado'></div>
 </div>
 
-<div class='tarjeta contacto' style='animation-delay: .45s'>
+<div class='tarjeta' style='animation-delay: .45s'>
+  <h2>Datos para transferir</h2>
+  <p class='nota-cuenta'>Toca Copiar y pega el dato en la app de tu banco. Antes de transferir, confirma tu envío por WhatsApp.</p>
+  <div id='listaCuenta'></div>
+  <button class='copiar-todo' id='copiarTodo' type='button'>Copiar todos los datos</button>
+</div>
+
+<div class='tarjeta contacto' style='animation-delay: .6s'>
   <h2>Pide tu envío</h2>
   <a class='boton whatsapp' id='enlaceWsp' href='https://wa.me/56988363889' target='_blank'>Escríbeme por WhatsApp</a>
   <a class='boton llamar' href='tel:+56988363889'>Llamar al +56 9 8836 3889</a>
@@ -134,9 +150,19 @@
 </div>
 
 <script>
-// uwu onii chan daisuki xdddd
+// Las tasas se leen solas desde tu hoja de Google.
 var URL_TASAS = 'https://script.google.com/macros/s/AKfycbxVKGGgGWnSS9aEP4omY4dfgoK1JjwpeenJKdgkvFTvrwLBD8rzYxTm0buWFMwkLalNMw/exec';
 var NUMERO = '56988363889';
+
+// Datos de la cuenta que se muestran para copiar.
+var CUENTA = [
+  { etiqueta: 'Nombre', valor: 'JHAIR SONY HUARACHI CHOQUE' },
+  { etiqueta: 'RUT', valor: '29016507-5' },
+  { etiqueta: 'Banco', valor: 'Banco Estado' },
+  { etiqueta: 'Tipo de cuenta', valor: 'CuentaRUT' },
+  { etiqueta: 'N° de cuenta', valor: '00029016507' }
+];
+
 var BANDERA = { CLP: '🇨🇱', BOB: '🇧🇴' };
 var DECIMALES = { CLP: 0, BOB: 2 };
 var BASE = { 'CLP-BOB': 1000, 'BOB-CLP': 1 };
@@ -151,6 +177,40 @@ function el(id) { return document.getElementById(id); }
 function fmt(n, dec) { return n.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
 function fmtLibre(n) { return n.toLocaleString('es-CL', { maximumFractionDigits: 4 }); }
 function escapar(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function pintarCuenta() {
+  var html = '';
+  for (var i = 0; i < CUENTA.length; i++) {
+    html += `<div class='cx-fila'><div class='cx-info'><span class='cx-etq'>${escapar(CUENTA[i].etiqueta)}</span><span class='cx-val'>${escapar(CUENTA[i].valor)}</span></div><button class='copiar' type='button' data-i='${i}'>Copiar</button></div>`;
+  }
+  el('listaCuenta').innerHTML = html;
+}
+
+function copiarRespaldo(texto, listo) {
+  var t = document.createElement('textarea');
+  t.value = texto;
+  t.style.position = 'fixed';
+  t.style.opacity = '0';
+  document.body.appendChild(t);
+  t.focus();
+  t.select();
+  try { document.execCommand('copy'); listo(); } catch (e) {}
+  document.body.removeChild(t);
+}
+
+function copiarTexto(texto, boton) {
+  var antes = boton.textContent;
+  var listo = function () {
+    boton.textContent = '¡Copiado!';
+    boton.classList.add('ok');
+    setTimeout(function () { boton.textContent = antes; boton.classList.remove('ok'); }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(listo, function () { copiarRespaldo(texto, listo); });
+  } else {
+    copiarRespaldo(texto, listo);
+  }
+}
 
 function buscarTramo(envio, monto) {
   var elegido = null;
@@ -321,6 +381,18 @@ el('cruzar').addEventListener('click', function () {
   calcular(true);
 });
 
+el('listaCuenta').addEventListener('click', function (e) {
+  var boton = e.target.closest('button[data-i]');
+  if (!boton) { return; }
+  copiarTexto(CUENTA[Number(boton.getAttribute('data-i'))].valor, boton);
+});
+el('copiarTodo').addEventListener('click', function () {
+  var lineas = [];
+  for (var i = 0; i < CUENTA.length; i++) { lineas.push(CUENTA[i].etiqueta + ': ' + CUENTA[i].valor); }
+  copiarTexto(lineas.join('\n'), this);
+});
+
+pintarCuenta();
 cargarTasas();
 setInterval(cargarTasas, 60000);
 document.addEventListener('visibilitychange', function () {
