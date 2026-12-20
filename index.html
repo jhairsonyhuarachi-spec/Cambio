@@ -4,7 +4,12 @@
 <meta charset='UTF-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <meta name='theme-color' content='#0b0806'>
-<title>Casa de cambios</title>
+<title>AndeTransfer · Envíos de dinero Chile y Bolivia</title>
+<meta name='description' content='Cotiza tu envío de dinero entre Chile y Bolivia al instante. Tasas visibles y atención directa por WhatsApp.'>
+<meta property='og:title' content='AndeTransfer · Envíos Chile y Bolivia'>
+<meta property='og:description' content='Cotiza tu envío al instante. Tasas visibles y atención directa por WhatsApp.'>
+<meta property='og:type' content='website'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💱%3C/text%3E%3C/svg%3E'>
 <style>
   :root { --bg: #0b0806; --card: rgba(255,255,255,.06); --borde: rgba(255,255,255,.12); --texto: #f6efe7; --suave: #a8998a; --acento: #ff8a1f; --acento2: #ffc04d; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -72,6 +77,24 @@
   #qr img { width: 180px; height: 180px; border-radius: 12px; border: 6px solid white; box-shadow: 0 4px 24px rgba(255,138,31,.3); animation: flotar 3s ease-in-out infinite; }
   @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   footer { text-align: center; color: var(--suave); font-size: 13px; }
+  .confianza { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -6px 0 18px; }
+  .confianza span { font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(255,138,31,.12); border: 1px solid rgba(255,138,31,.35); color: var(--acento2); -webkit-user-select: none; user-select: none; }
+  .pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; }
+  .pasos li { position: relative; padding: 11px 12px 11px 54px; margin-top: 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 14px; color: var(--suave); counter-increment: paso; }
+  .pasos li::before { content: counter(paso); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--acento), var(--acento2)); color: #1a0d02; font-weight: 800; }
+  .pasos li b { display: block; font-size: 16px; color: var(--texto); }
+  .banco { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(255,138,31,.1); border: 1px solid rgba(255,138,31,.35); -webkit-user-select: none; user-select: none; }
+  .logo-banco { flex: none; height: 26px; width: auto; padding: 7px 10px; box-sizing: content-box; background: #fff; border-radius: 10px; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  .banco b { display: block; font-size: 16px; }
+  .banco small { color: var(--suave); }
+  details { margin-top: 8px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  summary { padding: 12px 0; font-weight: 600; font-size: 15px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; float: right; color: var(--acento2); font-weight: 800; }
+  details[open] summary::after { content: '−'; }
+  details p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #d9cdbf; }
+  a.whatsapp { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  a.whatsapp svg { flex: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .tarjeta { opacity: 1; }
@@ -95,9 +118,15 @@
 <div class='contenedor'>
 
 <header>
-  <h1><span class='emoji'>💱</span> <span class='titulo'>Casa de cambios</span></h1>
+  <h1><span class='emoji'>💱</span> <span class='titulo'>AndeTransfer</span></h1>
   <p>Envíos de dinero entre Chile y Bolivia</p>
 </header>
+
+<div class='confianza'>
+  <span>💬 Atención directa por WhatsApp</span>
+  <span>📊 Tasas visibles</span>
+  <span>🚫 Sin comisiones aparte</span>
+</div>
 
 <div class='tarjeta' style='animation-delay: .15s'>
   <h2>Tasas del día</h2>
@@ -129,16 +158,37 @@
   <div id='resultado'></div>
 </div>
 
+<div class='tarjeta' style='animation-delay: .4s'>
+  <h2>Cómo funciona</h2>
+  <ol class='pasos'>
+    <li><b>Cotiza</b>Calcula cuánto recibe tu destinatario con la tasa del día.</li>
+    <li><b>Confirma por WhatsApp</b>Te confirmo el monto y la tasa antes de que transfieras.</li>
+    <li><b>Transfiere</b>Copia los datos de la cuenta y paga desde la app de tu banco.</li>
+  </ol>
+</div>
+
 <div class='tarjeta' style='animation-delay: .45s'>
   <h2>Datos para transferir</h2>
-  <p class='nota-cuenta'>Toca Copiar y pega el dato en la app de tu banco. Antes de transferir, confirma tu envío por WhatsApp.</p>
+  <div class='banco' aria-hidden='true'>
+    <img class='logo-banco' alt='' src='logo-bancoestado.png' onerror='this.remove()'>
+    <div><b>CuentaRUT</b><small>Banco Estado</small></div>
+  </div>
+  <p class='nota-cuenta'>Toca Copiar y pega el dato en la app de tu banco. Antes de transferir, confirma tu envío por WhatsApp. El titular debe aparecer como JHAIR SONY HUARACHI CHOQUE; si el nombre no coincide, no transfieras.</p>
   <div id='listaCuenta'></div>
   <button class='copiar-todo' id='copiarTodo' type='button'>Copiar todos los datos</button>
 </div>
 
+<div class='tarjeta' style='animation-delay: .5s'>
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Cómo hago mi envío?</summary><p>Calcula tu envío arriba, escríbeme por WhatsApp con el monto y yo te confirmo la tasa. Después transfieres a la cuenta que aparece en esta página.</p></details>
+  <details><summary>¿La tasa cambia según el monto?</summary><p>Sí. Mientras más envías, mejor es la tasa. Mira la tabla Tasas del día: se actualiza durante el día y la tasa final se confirma por WhatsApp antes de transferir.</p></details>
+  <details><summary>¿Cobras comisión aparte?</summary><p>No. La tasa publicada es la que se aplica a tu envío.</p></details>
+  <details><summary>¿Cómo sé que la cuenta es la correcta?</summary><p>El titular debe aparecer como JHAIR SONY HUARACHI CHOQUE. Si el nombre no coincide, no transfieras y escríbeme por WhatsApp.</p></details>
+</div>
+
 <div class='tarjeta contacto' style='animation-delay: .6s'>
   <h2>Pide tu envío</h2>
-  <a class='boton whatsapp' id='enlaceWsp' href='https://wa.me/56988363889' target='_blank'>Escríbeme por WhatsApp</a>
+  <a class='boton whatsapp' id='enlaceWsp' href='https://wa.me/56988363889' target='_blank'><svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z'/><path d='M9 8.5c0 3.3 2.7 6 6 6l1-1.5-2-1-.9.8a4.4 4.4 0 0 1-2.1-2.1l.8-.9-1-2L9 8.5z'/></svg><span>Escríbeme por WhatsApp</span></a>
   <a class='boton llamar' href='tel:+56988363889'>Llamar al +56 9 8836 3889</a>
   <div id='qr'>
     <img alt='QR de WhatsApp' src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fwa.me%2F56988363889'>
@@ -146,7 +196,7 @@
   </div>
 </div>
 
-<footer>Valores referenciales. Se confirman al momento de la operación.</footer>
+<footer>AndeTransfer · Valores referenciales, se confirman al momento de la operación.</footer>
 </div>
 
 <script>
